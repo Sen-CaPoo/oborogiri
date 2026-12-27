@@ -1,0 +1,16 @@
+{
+  "name": "oborogiri",
+  "version": "3.1.0",
+  "private": true,
+  "description": "朧斬 百鬼夜行：日本動畫風格的 3D 動作生存遊戲",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "bake": "node tools/bake.mjs model"
+  },
+  "devDependencies": {
+    "meshoptimizer": "1.3.0",
+    "three": "0.185.1",
+    "three-mesh-bvh": "0.10.1"
+  }
+}

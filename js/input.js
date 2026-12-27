@@ -1,0 +1,20 @@
+// 輸入：鍵盤、觸控虛擬搖桿、手把
+import { clamp, hypot } from './util.js';
+const K = {}; const MAP = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+export const Input = {
+  x: 0, z: 0, dash: false, touch: false, on: false, stick: null, handlers: {}, pad: false,
+  init(cv) {
+    if (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches) { this.touch = true; document.body.classList.add('touch'); }
+    addEventListener('keydown', e => { if (e.target.matches?.('input,textarea')) return; const m = MAP[e.code]; if (m) { K[m] = 1; if (this.on) e.preventDefault(); } if (e.repeat) return; if (this.on) { if (e.code === 'Space' || e.code === 'ShiftLeft') { this.dash = true; e.preventDefault(); } if (e.code === 'KeyE' || e.code === 'KeyQ' || e.code === 'Enter') { this.handlers.ult?.(); e.preventDefault(); } } if (this.on && /^(Digit|Numpad)[1-4]$/.test(e.code)) this.handlers.speed?.(+e.code.slice(-1)); if (this.on && e.code === 'KeyV') this.handlers.clut?.(); if (e.code === 'Escape' || e.code === 'KeyP') this.handlers.pause?.(); this.handlers.key?.(e); });
+    addEventListener('keyup', e => { const m = MAP[e.code]; if (m) K[m] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; this.stick = null; this.handlers.blur?.(); });
+    cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { return; } this.touch = true; document.body.classList.add('touch'); if (this.stick || !this.on) return; this.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }; try { cv.setPointerCapture(e.pointerId); } catch { } this.show(); e.preventDefault(); });
+    const mv = e => { const s = this.stick; if (!s || s.id !== e.pointerId) return; const R = 58; let dx = e.clientX - s.ox, dy = e.clientY - s.oy; const d = hypot(dx, dy); if (d > R) { const k = d - R; s.ox += dx / d * k; s.oy += dy / d * k; dx *= R / d; dy *= R / d; } s.x = dx / R; s.y = dy / R; this.show(); }, up = e => { if (this.stick && this.stick.id === e.pointerId) { this.stick = null; this.show(); } }; cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => { e.preventDefault(); }); addEventListener('mousedown', e => { if (this.on && e.button === 2) { this.dash = true; } });
+    this.el = document.getElementById('stick'); this.nub = this.el?.firstElementChild;
+  },
+  show() { const s = this.stick, el = this.el; if (!el) return; el.style.opacity = s ? 1 : 0; if (s) { el.style.transform = `translate(${s.ox - 64}px,${s.oy - 64}px)`; this.nub.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } },
+  poll() {
+    let x = (K.r ? 1 : 0) - (K.l ? 1 : 0), z = (K.d ? 1 : 0) - (K.u ? 1 : 0); if (this.stick) { const s = this.stick, l = hypot(s.x, s.y); if (l > .16) { const k = Math.min(1, (l - .1) / .6) / l; x = s.x * k; z = s.y * k; } }
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (gp) { const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (hypot(ax, ay) > .22) { x = ax; z = ay; this.pad = true; } const b = i => gp.buttons[i]?.pressed, menu = !this.on || this.handlers.menu?.(); if (gp.buttons.some(q => q.pressed)) this.pad = true; if (b(12)) z = -1; if (b(13)) z = 1; if (b(14)) x = -1; if (b(15)) x = 1; const P = this.gp || {}; const now = { a: b(0) || b(5), x: b(2) || b(3) || b(7), s: b(9), sp: b(4), cl: b(8), ok: b(0), l: b(14) || ax < -.6, r: b(15) || ax > .6, u: b(12) || ay < -.6, d: b(13) || ay > .6, bk: b(1) }; if (now.a && !P.a && !menu) this.dash = true; if (now.x && !P.x && !menu) this.handlers.ult?.(); if (now.sp && !P.sp && !menu) this.handlers.speed?.(); if (now.cl && !P.cl && !menu) this.handlers.clut?.(); if (now.s && !P.s) this.handlers.pause?.(); if (menu) for (const k of ['ok', 'l', 'r', 'u', 'd', 'bk']) if (now[k] && !P[k]) this.handlers.pad?.(k); this.gp = now; }
+    this.x = clamp(x, -1, 1); this.z = clamp(z, -1, 1);
+  },
+};
