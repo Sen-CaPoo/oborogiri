@@ -4,6 +4,8 @@
 
 六位祓刃師、六個關卡、七位頭目、二十四件神器、十八種神器合技。
 
+**[立即遊玩](https://sen-capoo.github.io/oborogiri/)**
+
 ![朧斬 百鬼夜行](thumb.jpg)
 
 ## 在本機執行
@@ -22,7 +24,9 @@ python -m http.server 8080    # 或用 Python，再開 http://localhost:8080
 
 ## 部署
 
-把整個資料夾放到任何靜態網站空間即可，路徑全部是相對路徑，放在子目錄也能運作。`tools/`、`package.json`、`package-lock.json` 只在開發時使用，可以不上傳。
+本專案以 GitHub Pages 發布，來源是 `main` 分支的根目錄，推送到 `main` 後會自動更新。根目錄的 `.nojekyll` 讓檔案原樣發布，請保留。
+
+要換到別處時，把整個資料夾放到任何靜態網站空間即可，路徑全部是相對路徑，放在子目錄也能運作。`tools/`、`package.json`、`package-lock.json` 只在開發時使用，可以不上傳。
 
 ## 操作
 
